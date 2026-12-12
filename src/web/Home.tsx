@@ -26,7 +26,6 @@ function SignedOut() {
       <nav className="links">
         <a href="/signin">{t(lang, "signIn")}</a>
         <a href="/signup">{t(lang, "signUp")}</a>
-        <a href="/about">{t(lang, "about")}</a>
       </nav>
     </main>
   );
@@ -143,9 +142,6 @@ export function Home() {
         </ul>
         {invitations && invitations.length === 0 && <p className="note">{t(lang, "noInvitations")}</p>}
       </section>
-      <p>
-        <a href="/about">{t(lang, "about")}</a>
-      </p>
     </main>
   );
 }

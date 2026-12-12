@@ -248,10 +248,7 @@ export function TablePage({ tableId }: { tableId: string }) {
 
   return (
     <main className="table-page" data-version={state.version}>
-      <header className="topbar">
-        <a className="brand" href="/">
-          {t(lang, "title")}
-        </a>
+      <div className="topbar">
         <div role="status" aria-label={t(lang, "turnLabel")} className={"turn" + (myTurn ? " mine" : "")}>
           {turnText(state, lang)}
         </div>
@@ -261,7 +258,7 @@ export function TablePage({ tableId }: { tableId: string }) {
         <div role="status" aria-label={t(lang, "levelsLabel")} className="levels">
           {levelsText(state.levels[mine], state.levels[1 - mine], lang)}
         </div>
-      </header>
+      </div>
 
       {showWarning && (
         <div role="alert" className="warning">

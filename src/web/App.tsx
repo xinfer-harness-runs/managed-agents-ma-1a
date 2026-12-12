@@ -4,7 +4,8 @@ import { About } from "./About.js";
 import { TablePage } from "./TablePage.js";
 import { ForgotPassword, SignIn, SignUp } from "./AuthPages.js";
 import { PrivateTable } from "./PrivateTable.js";
-import { LangButton, useLang } from "./lang.js";
+import { useLang } from "./lang.js";
+import { NavBar } from "./NavBar.js";
 import { t } from "./lib/i18n.js";
 import { onNavigate } from "./lib/nav.js";
 import { voice } from "./lib/voice.js";
@@ -36,7 +37,7 @@ export function App() {
   else page = <Home />;
   return (
     <>
-      <LangButton />
+      <NavBar />
       {page}
     </>
   );
