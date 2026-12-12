@@ -1,6 +1,6 @@
 # Spec: the Guandan platform
 
-Status: approved for groups 1 and 2, and for room voice (R54 to R62, from `docs/request.md`).
+Status: approved for groups 1 and 2.
 
 The Guandan platform lets people and AI players play Guandan (掼蛋) online, four to a table, in two teams. This spec
 covers the whole product. `docs/goal.md` says which part is the current goal.
@@ -242,6 +242,37 @@ Each requirement names the group it belongs to. `docs/roadmap.md` lists the grou
   "How to play" and "The rules". The rules section explains every rule in section 1, in plain words, with examples.
   It names at least these: level cards, wild hearts, bombs, the straight flush, the four jokers, tribute and return
   tribute. In Chinese they are 级牌, 逢人配, 炸弹, 同花顺, 四大天王, 进贡 and 还贡.
+- **R75** **The look of the pages.** Every page has the nav bar described here, and every page but the table page is
+  laid out as described here. On the table page, what sits below the nav bar is the builder's choice, within R21 to
+  R27.
+  - **Colours and type:** the page background is a warm off-white, `#f5f3e9`, and text is a dark green, `#26382f`.
+    The felt green `#174b40` fills the home page's panel and the brand's square. Gold, `#edc781`, marks each page's
+    main button, with dark text. Sheets are paper white, `#fffdf5`, and lines and borders are `#d9d7c7`. Headings and
+    the brand name use the serif face Georgia. Everything else uses a sans-serif face, such as Avenir Next or Segoe UI.
+  - **The nav bar:** every page starts with a bar the window's full width, 64 pixels high in a desktop window and 50 in
+    a phone window, with a 1-pixel line under it. At its left is the brand, a link to the home page: a small
+    dark-green square with a gold "♣" in it, then "Guandan" in the serif face, 掼蛋 in Chinese. At its right are the
+    link "About", underlined, and then R28's language button, which has a thin border and rounded corners. Nothing
+    else is in the bar.
+  - **The home page:** below the nav bar sits one felt-green panel with rounded corners. It fills the page's width,
+    less a margin of 14 to 56 pixels, and is at least 530 pixels high in a desktop window. A thin gold line runs just
+    inside its edge, and its text is a light cream. The panel's left half holds, from the top:
+    - the heading "Guandan" in large serif letters, about 100 pixels high in a desktop window, with "掼 蛋" below it,
+      smaller and in gold. In Chinese the heading is 掼蛋, and the line below it reads "Guandan".
+    - the sentence "A partnership card game. Play from two to ace with three bots at your table.", in Chinese
+      "四人两队的升级牌局。与三位机器人同桌，从2一路打到A。".
+    - the page's controls, in a column about 360 pixels wide. In group 1, the text box "Display name" with its label
+      above it, then the button "Start a table with three bots" in gold, the column's full width. From group 2, signed
+      out: the link "Sign in", which looks like a gold button, and the link "Sign up" beside it, underlined. Signed
+      in: "Start a table with three bots" in gold, then "Create private table" as a button with a thin light outline on
+      the felt, each the column's full width. Once the request for room voice adds the checkbox "Room voice", it sits between those two
+      buttons, with its box just left of its label.
+  - **The cards on the home page:** the panel's right half shows three large playing cards, fanned and tilted at
+    different angles: the king of spades, the 2 of hearts and the ace of clubs. They are decoration, and screen readers
+    skip them. In a phone window they sit small at the top of the panel, and the heading, the sentence and the controls
+    take the panel's full width below them.
+  - **The page `/about`:** one column of text, at most 760 pixels wide and centred, below the nav bar. "About Guandan"
+    is a large serif heading. Each of the three sections starts with a serif heading, with a thin line above it.
 
 ### 2.3 Accounts, private tables and ratings (group 2)
 
@@ -321,6 +352,27 @@ Each requirement names the group it belongs to. `docs/roadmap.md` lists the grou
   reading doesn't hold up its table: the other seats still get each move within one second.
 - **R49** The server holds at most 10 connections to Postgres at any moment, also while many people sign up at once
   (R45).
+- **R76** **The look of the new pages**, as R75 describes it for group 1's pages:
+  - **The list "Invitations"** (R44) sits on the signed-in home page below the felt panel, on the page background,
+    under a serif heading "Invitations". Each invitation is a link with the creator's display name. With none, a line
+    under the heading says so, outside the list's items.
+  - **One sheet per page:** the pages `/signup`, `/signin`, `/forgot-password` and `/tables/<tableId>` each show one
+    sheet below the nav bar: a paper-white card, centred, at most 500 pixels wide, with a thin border, rounded corners,
+    a felt-green band 5 pixels high along its top edge and a soft shadow. In a phone window it takes the window's width,
+    less about 14 pixels on each side.
+  - **In the sheet:** the page's heading comes first, in large serif letters: "Sign up", "Sign in", "Reset password" or
+    "Private table". Then each label sits above its text box, in small bold type, and each text box is the sheet's full
+    width. The main button is gold and the sheet's full width: "Sign up", "Sign in", "Send code", "Confirm" or "Reset
+    password". When Turnstile is set, its widget sits just above that button (R38). A refusal shows in the sheet, in
+    red-brown text.
+  - **The links under a form**, such as "Sign in", "Sign up" and "Forgot password?", sit in one row below it, in small
+    underlined text, with the first at the sheet's left edge and the last at its right edge.
+  - **The private table's page:** the list "seats" is a grid of two columns, one light grey-green box per seat, with
+    "Seat 1" to "Seat 4" in small type above who sits there, in bold. Below it, the creator sees the text box "Invite by
+    email" with its label, then "Invite" as a light button, the sheet's full width. Then the buttons that fill an empty
+    seat sit side by side, and "Start match" comes last, in gold, as wide as its text. An invited person who hasn't
+    joined sees "Join" in gold. Once the request for room voice adds its controls, they sit between the seats and the
+    invite form.
 
 ### 2.4 AI players (group 2)
 
@@ -334,40 +386,7 @@ Each requirement names the group it belongs to. `docs/roadmap.md` lists the grou
 - **R43** An outside program can sit at a table with an account's seat token, through the seat protocol. The server
   can't tell it from a person.
 
-### 2.5 Room voice (request after group 2)
-
-Live voice for everyone seated at a private table, as at a real table. From `docs/request.md`.
-
-- **R54** Whoever creates a private table chooses whether it has room voice. The signed-in home page has a checkbox
-  "Room voice" for "Create private table". It is checked unless the person unchecks it. The choice can't change after
-  the table is created. A table started with three bots has no room voice.
-- **R55** At a table with room voice, every person who sits down must let the browser use the microphone.
-  - "Create private table" with room voice asks for the microphone before it creates the table. "Join" asks before it
-    takes the seat.
-  - A person who refuses gets no seat, and no table is created for them. The page shows an alert that starts with
-    "Room voice needs the microphone" and lets them try again.
-  - A table without room voice never asks for the microphone, and its pages play no voice.
-- **R56** A person's microphone is on when they sit down. From then on, everyone else seated at the table hears them
-  live, as in a call, while they are on the table's pages: on the private table's page `/tables/<tableId>`, while
-  they wait for the match; on the table page `/play/<tableId>?token=<seatToken>`, once the match starts, until they
-  leave it. A page never plays its own person's voice back to them.
-- **R57** Each seated person has a button "Mute" that turns their own microphone off, and on again. The button is
-  pressed (`aria-pressed="true"`) while the microphone is off. No one can mute another person.
-- **R58** Each seated person has a slider "Room volume", from 0 to 100 in steps of 1, which starts at 100. It sets how
-  loud the room's voices play for that person only. At 0 they hear nothing. The value is the share of full volume, so
-  at 50 the voices play half as loud.
-- **R59** No one can turn a table's room voice off once it is created.
-- **R60** Muting and the room volume carry over when the page moves from the private table's page to the table page.
-- **R61** Built-in bots and AI players don't speak and hear nothing. Neither does an outside program that sits at the
-  table through the seat protocol: room voice is only on the web pages.
-- **R62** Voice travels through the server, on the one port of section 4.1, so it works between people on different
-  networks and through a proxy that passes only HTTPS and WebSocket traffic. A page sends no voice while its person is
-  silent. While they speak, it sends at most 32 kbit/s for their voice, counting everything it sends for it.
-
-Browsers play sound only after a click on the page, so the click that seats a person (R55) also starts the room's
-sound.
-
-### 2.6 Scaling and deployment (group 3)
+### 2.5 Scaling and deployment (group 3)
 
 - **R50** The server runs as any number of copies on one Postgres database, and any copy answers any request. A
   seat's connection may reach any copy (section 4.2). Players who signed in through different copies play at one
@@ -570,7 +589,7 @@ Every call but sign-up, sign-in and the email code calls needs the header `Autho
 | `POST /api/signin` | `{"email","password"}` | `200 {"token","userId"}`; `401` when either is wrong; `403` when both are right but the account isn't confirmed |
 | `POST /api/password/forgot` | `{"email"}` | `200` whether or not the email belongs to an account; a code is sent when it does; `404` without an email provider |
 | `POST /api/password/reset` | `{"email","code","password"}` | `200`, and the new password replaces the old; `400` for a wrong, old or used code, or a password shorter than 8 characters; `404` without an email provider |
-| `POST /api/tables` | `{"private":true}`, and `"roomVoice"` (R54): `true` unless it is `false` | `201 {"tableId","seat":0,"seatToken"}`: the creator sits in seat 0 |
+| `POST /api/tables` | `{"private":true}` | `201 {"tableId","seat":0,"seatToken"}`: the creator sits in seat 0 |
 | `POST /api/tables/<id>/invite` | `{"email"}` | `200`; `403` unless the caller created the table; `404` for an unknown email; with an email provider, `429` when the caller has sent 16 invitation emails in the last 60 minutes (R39) |
 | `POST /api/tables/<id>/join` | none | `200 {"seat","seatToken"}`, in the lowest free seat, or the caller's seat if already seated; `403` when the table is private and the caller isn't invited; `409` when it is full |
 | `POST /api/tables/<id>/seats/<seat>/ai` | `{"kind":"bot"}` or `{"kind":"model"}` | `200`; `403` unless the caller created the table; `409` when the seat is taken |
@@ -624,10 +643,6 @@ The browser tests find the page's parts by role and accessible name only.
   text box "Invite by email", the buttons "Invite", "Add AI player" (an AI player in the lowest empty seat) and "Start
   match". An invited player sees a button "Join". When the match starts, each player's page moves to the table page.
   With an email provider and Turnstile both set, the creator's page also shows Turnstile's widget for "Invite" (R39).
-- Room voice (R54 to R58): the signed-in home page has a checkbox "Room voice", checked at first. At a table with room
-  voice, the private table's page and the table page have a button "Mute" and a slider "Room volume" (ARIA role
-  `slider`); neither is there at a table without room voice. A refused microphone shows an alert (ARIA role `alert`)
-  that starts with "Room voice needs the microphone".
 
 In Chinese (R28), the parts carry these names and texts:
 
@@ -653,8 +668,6 @@ In Chinese (R28), the parts carry these names and texts:
 | Create private table, seats, bot, AI player, empty | 创建私人牌桌, 座位, 机器人, AI玩家, 空位 |
 | Invite by email, Invite, Add AI player, Start match, Join | 邮箱邀请, 邀请, 添加AI玩家, 开始比赛, 加入 |
 | Invitations | 收到的邀请 |
-| Room voice, Mute, Room volume | 房间语音, 静音, 房间音量 |
-| The alert "Room voice needs the microphone" | 房间语音需要麦克风 |
 
 ### 4.6 Docker (group 3)
 
@@ -728,8 +741,9 @@ The kit refuses a compose file that has any of these, and says which key it refu
 ## 9. Left to the builder
 
 Everything sections 1 to 7 don't fix: the code's structure, the libraries, the bots' strategy beyond R12, the page's
-look and layout beyond R25 to R29, how the seat protocol is served, the database schema, how sign-in tokens work, and
-from group 3, how the copies share the work and which proxy runs in front of them.
+look and layout beyond R25 to R29, R75 and R76 (on the table page, all below the nav bar beyond R21 to R27), how the
+seat protocol is served, the database schema, how sign-in tokens work, and from group 3, how the copies share the
+work and which proxy runs in front of them.
 
 ## 10. After delivery
 
