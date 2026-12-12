@@ -214,3 +214,86 @@ describe("the sheets of the sign-up, sign-in and password reset pages (R76)", ()
     expect(alert.previousElementSibling).toBe(sheet.querySelector("form"));
   });
 });
+
+describe("the private table's sheet (R76)", () => {
+  const seats = [
+    { kind: "user", userId: "u1", name: "Mei" },
+    { kind: "empty", userId: null, name: null },
+    { kind: "model", userId: null, name: null },
+    { kind: "bot", userId: null, name: null },
+  ];
+  function serve(you: object, roomVoice = false) {
+    setAuth({ token: "tok", userId: "u1" });
+    const view = { tableId: "t1", private: true, started: false, roomVoice, seats, you };
+    vi.stubGlobal("fetch", vi.fn(async (path: string) =>
+      path === "/api/tables/t1"
+        ? new Response(JSON.stringify(view))
+        : new Response(JSON.stringify({ email: false, turnstileSiteKey: null })),
+    ));
+  }
+
+  it("the creator sees the heading, the seats as boxes, the invite form, the buttons that fill a seat, then Start match", async () => {
+    serve({ seat: 0, seatToken: "s0", creator: true, invited: false });
+    const { container } = show("/tables/t1");
+    await settle();
+    const sheet = container.querySelector("main > .sheet") as HTMLElement;
+    const parts = Array.from(sheet.children);
+    expect(parts[0].tagName).toBe("H1");
+    expect(parts[0].textContent).toBe("Private table");
+    const list = within(sheet).getByRole("list", { name: "seats" });
+    expect(parts[1]).toBe(list);
+    expect(list.className).toBe("seat-grid");
+    const items = within(list).getAllByRole("listitem");
+    expect(items.map((li) => li.textContent)).toEqual(["Mei (you)", "empty", "AI player", "bot"]);
+    // "Seat 1" to "Seat 4" sit in each box, above who sits there.
+    expect(items.map((li) => li.previousElementSibling!.textContent)).toEqual(["Seat 1", "Seat 2", "Seat 3", "Seat 4"]);
+    expect(items.map((li) => li.parentElement!.className)).toEqual(Array(4).fill("seat-cell"));
+
+    const form = parts[2] as HTMLElement;
+    expect(form.tagName).toBe("FORM");
+    const box = within(form).getByRole("textbox", { name: "Invite by email" });
+    expect(box.closest("label")!.firstChild!.textContent).toBe("Invite by email");
+    const invite = within(form).getByRole("button", { name: "Invite" });
+    expect(invite.className).toBe("button-light");
+    expect(form.lastElementChild).toBe(invite);
+    const fill = parts[3] as HTMLElement;
+    expect(fill.className).toBe("fill-buttons");
+    expect(within(fill).getAllByRole("button").map((b) => [b.textContent, b.className])).toEqual([
+      ["Add AI player", "button-light"],
+      ["Add bot", "button-light"],
+    ]);
+    const start = within(parts[4] as HTMLElement).getByRole("button", { name: "Start match" });
+    expect(start.className).toBe("button-gold");
+
+    fireEvent.click(screen.getByRole("button", { name: "中文" }));
+    expect(parts[0].textContent).toBe("私人牌桌");
+    expect(items.map((li) => li.previousElementSibling!.textContent)).toEqual(["1号座位", "2号座位", "3号座位", "4号座位"]);
+  });
+
+  it("room voice's controls sit between the seats and the invite form", async () => {
+    serve({ seat: 0, seatToken: "s0", creator: true, invited: false }, true);
+    const { container } = show("/tables/t1");
+    await settle();
+    const sheet = container.querySelector(".sheet") as HTMLElement;
+    const list = within(sheet).getByRole("list", { name: "seats" });
+    expect(list.nextElementSibling!.className).toBe("voice-bar");
+    expect(list.nextElementSibling!.nextElementSibling!.tagName).toBe("FORM");
+  });
+
+  it("an invited person who hasn't joined sees Join in gold", async () => {
+    serve({ seat: null, seatToken: null, creator: false, invited: true });
+    const { container } = show("/tables/t1");
+    await settle();
+    const sheet = container.querySelector(".sheet") as HTMLElement;
+    expect(within(sheet).getByRole("button", { name: "Join" }).className).toBe("button-gold");
+    expect(within(sheet).queryByRole("textbox")).toBeNull();
+  });
+
+  it("a signed-out visitor sees the sheet too, with a link to sign in", async () => {
+    const { container } = show("/tables/t1");
+    await settle();
+    const sheet = container.querySelector("main > .sheet") as HTMLElement;
+    expect(sheet.firstElementChild!.textContent).toBe("Private table");
+    expect(within(sheet).getByRole("link", { name: "Sign in" }).getAttribute("href")).toBe("/signin?next=%2Ftables%2Ft1");
+  });
+});

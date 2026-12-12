@@ -233,14 +233,70 @@ button {
   min-height: 65px;
 }
 
-.seat-list {
-  padding-left: 1.5em;
+/* The private table's page (R76): the seats in two columns of boxes, the invite form and the buttons. */
+.seat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 22px;
 }
 
-.seat-item.empty,
-.seat-item.bot,
-.seat-item.model {
-  font-style: italic;
+.seat-cell {
+  position: relative;
+}
+
+.seat-number {
+  position: absolute;
+  top: 9px;
+  left: 14px;
+  z-index: 1;
+  font-size: 12px;
+  color: #5d6f64;
+  pointer-events: none;
+}
+
+.seat-item {
+  min-height: 66px;
+  padding: 30px 14px 10px;
+  border-radius: 10px;
+  background: #e5ebe3;
+  font-size: 16px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.seat-item.empty {
+  color: #6f7d74;
+}
+
+.sheet .voice-bar {
+  justify-content: flex-start;
+  margin: 0 0 18px;
+}
+
+.sheet .voice-bar .mute {
+  border-color: var(--felt);
+  color: var(--felt);
+}
+
+.invite .button-light {
+  width: 100%;
+}
+
+.fill-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.start-row {
+  display: flex;
+  margin-top: 18px;
+}
+
+.sheet .voice-alert {
+  margin-top: 14px;
 }
 
 /* Buttons and links of R75 and R76. */
@@ -858,10 +914,6 @@ button {
   gap: 8px 16px;
   margin-top: 6px;
   font-size: 14px;
-}
-
-.lobby .voice-bar {
-  justify-content: flex-start;
 }
 
 .voice-bar .mute {

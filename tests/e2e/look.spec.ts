@@ -344,3 +344,100 @@ test("after Sign up, the sheet asks for the code with a gold Confirm (R76)", asy
   await sheet.getByRole("button", { name: "Sign up" }).click();
   await fieldChecks(page, sheet, inner, ["Code"], "Confirm");
 });
+
+async function apiSignIn(request: import("@playwright/test").APIRequestContext, who: { email: string; password: string }) {
+  const r = await request.post("/api/signin", { data: { email: who.email, password: who.password } });
+  expect(r.status()).toBe(200);
+  return { authorization: "Bearer " + (await r.json()).token };
+}
+
+test("the private table's page: the seats in two columns of boxes, the invite form, the buttons, Start match and Join (R76)", async ({ page, request }) => {
+  const mei = await makeAccount(request, "Mei");
+  const lan = await makeAccount(request, "Lan");
+  const headers = await apiSignIn(request, mei);
+  const made = await request.post("/api/tables", { headers, data: { private: true } });
+  expect(made.status()).toBe(201);
+  const { tableId } = await made.json();
+  expect((await request.post("/api/tables/" + tableId + "/invite", { headers, data: { email: lan.email } })).status()).toBe(200);
+
+  // The creator, at a table with room voice.
+  await signInOnPage(page, mei);
+  await page.goto("/tables/" + tableId);
+  const { sheet, inner } = await sheetChecks(page, "Private table");
+  const list = sheet.getByRole("list", { name: "seats" });
+  const items = list.getByRole("listitem");
+  await expect(items).toHaveText(["Mei (you)", "empty", "empty", "empty"]);
+  const boxes = [];
+  for (let i = 0; i < 4; i++) {
+    const item = items.nth(i);
+    const b = await box(item);
+    boxes.push(b);
+    const [r, g, bl] = rgb(await css(item, "background-color"));
+    expect(Math.min(r, g, bl)).toBeGreaterThanOrEqual(200);
+    expect(g).toBeGreaterThanOrEqual(r);
+    expect(g).toBeGreaterThanOrEqual(bl);
+    expect(await css(item, "background-color")).not.toBe(PAPER);
+    expect(Number(await css(item, "font-weight"))).toBeGreaterThanOrEqual(600);
+    const label = sheet.getByText("Seat " + (i + 1), { exact: true });
+    const l = await box(label);
+    expect(parseFloat(await css(label, "font-size"))).toBeLessThan(parseFloat(await css(item, "font-size")));
+    // The label sits in the seat's box, above who sits there.
+    expect(l.x).toBeGreaterThanOrEqual(b.x);
+    expect(l.x + l.width).toBeLessThanOrEqual(b.x + b.width);
+    expect(l.y).toBeGreaterThanOrEqual(b.y);
+    const words = await item.evaluate((el) => {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      return range.getBoundingClientRect().y;
+    });
+    expect(l.y + l.height).toBeLessThanOrEqual(words + 1);
+  }
+  // Two columns: seats 1 and 2 side by side, 3 and 4 below them.
+  expect(Math.abs(boxes[0].y - boxes[1].y)).toBeLessThanOrEqual(1);
+  expect(Math.abs(boxes[2].y - boxes[3].y)).toBeLessThanOrEqual(1);
+  expect(boxes[2].y).toBeGreaterThan(boxes[0].y + boxes[0].height - 1);
+  expect(Math.abs(boxes[0].x - boxes[2].x)).toBeLessThanOrEqual(1);
+  expect(boxes[1].x).toBeGreaterThan(boxes[0].x + boxes[0].width - 1);
+  expect(Math.abs(boxes[0].x - inner.left)).toBeLessThanOrEqual(1);
+  expect(Math.abs(boxes[1].x + boxes[1].width - inner.right)).toBeLessThanOrEqual(1);
+
+  // Room voice's controls, then the invite form with a light Invite button the sheet's full width.
+  const mute = sheet.getByRole("button", { name: "Mute" });
+  await expect(mute).toBeVisible();
+  const invite = sheet.getByRole("button", { name: "Invite", exact: true });
+  const email = sheet.getByRole("textbox", { name: "Invite by email" });
+  const m = await box(mute), e = await box(email), v = await box(invite);
+  expect(m.y).toBeGreaterThan(boxes[2].y + boxes[2].height);
+  expect(m.y + m.height).toBeLessThan(e.y);
+  expect(Math.abs(e.x - inner.left)).toBeLessThanOrEqual(1);
+  expect(Math.abs(e.x + e.width - inner.right)).toBeLessThanOrEqual(1);
+  expect(Math.abs(v.x - inner.left)).toBeLessThanOrEqual(1);
+  expect(Math.abs(v.x + v.width - inner.right)).toBeLessThanOrEqual(1);
+  expect(v.y).toBeGreaterThan(e.y + e.height);
+  expect(await css(invite, "background-color")).not.toBe(GOLD);
+  expect(isLight(await css(invite, "background-color"))).toBe(true);
+  const label = email.locator("xpath=..");
+  expect(parseFloat(await css(label, "font-size"))).toBeLessThanOrEqual(14);
+  expect(Number(await css(label, "font-weight"))).toBeGreaterThanOrEqual(600);
+
+  // The buttons that fill an empty seat, side by side, then Start match in gold, as wide as its text.
+  const ai = await box(sheet.getByRole("button", { name: "Add AI player" }));
+  const bot = await box(sheet.getByRole("button", { name: "Add bot" }));
+  expect(Math.abs(ai.y - bot.y)).toBeLessThanOrEqual(1);
+  expect(bot.x).toBeGreaterThan(ai.x + ai.width);
+  expect(ai.y).toBeGreaterThan(v.y + v.height);
+  const start = sheet.getByRole("button", { name: "Start match" });
+  const st = await box(start);
+  expect(st.y).toBeGreaterThan(ai.y + ai.height);
+  expect(await css(start, "background-color")).toBe(GOLD);
+  expect(st.width).toBeLessThan((inner.right - inner.left) / 2);
+  expect(st.width).toBeGreaterThan(await start.evaluate((el) => el.scrollWidth - 1) - 1);
+
+  // The invited person, who hasn't joined yet, sees Join in gold.
+  await signInOnPage(page, lan);
+  await page.goto("/tables/" + tableId);
+  await sheetChecks(page, "Private table");
+  const join = page.locator(".sheet").getByRole("button", { name: "Join" });
+  expect(await css(join, "background-color")).toBe(GOLD);
+  expect(isDark(await css(join, "color"))).toBe(true);
+});

@@ -8,6 +8,7 @@ import { nav } from "./lib/nav.js";
 import { Turnstile } from "./Turnstile.js";
 import { voice } from "./lib/voice.js";
 import { MicAlert, VoiceControls, micProblemKey } from "./VoiceControls.js";
+import { Sheet } from "./Sheet.js";
 
 interface SeatView {
   kind: "user" | "bot" | "model" | "empty";
@@ -69,25 +70,30 @@ export function PrivateTable({ tableId }: { tableId: string }) {
 
   if (!auth || problem === "signInFirst") {
     return (
-      <main className="page lobby">
+      <Sheet>
+        <h1>{t(lang, "privateTable")}</h1>
         <p>{t(lang, "signInFirst")}</p>
-        <a href={"/signin?next=" + encodeURIComponent("/tables/" + tableId)}>{t(lang, "signIn")}</a>
-      </main>
+        <a className="button-gold" href={"/signin?next=" + encodeURIComponent("/tables/" + tableId)}>
+          {t(lang, "signIn")}
+        </a>
+      </Sheet>
     );
   }
   if (problem) {
     return (
-      <main className="page lobby">
+      <Sheet>
+        <h1>{t(lang, "privateTable")}</h1>
         <p>{t(lang, problem)}</p>
         <a href="/">{t(lang, "home")}</a>
-      </main>
+      </Sheet>
     );
   }
   if (!view) {
     return (
-      <main className="page lobby">
+      <Sheet>
+        <h1>{t(lang, "privateTable")}</h1>
         <p>{t(lang, "connecting")}</p>
-      </main>
+      </Sheet>
     );
   }
 
@@ -137,15 +143,20 @@ export function PrivateTable({ tableId }: { tableId: string }) {
   };
 
   return (
-    <main className="page lobby">
+    <Sheet>
       <h1>{t(lang, view.private ? "privateTable" : "publicTable")}</h1>
-      <ol className="seat-list" aria-label={t(lang, "seats")}>
+      {/* One box per seat: "Seat 1" sits in the box beside the list item, so the item names only who sits there. */}
+      <div role="list" className="seat-grid" aria-label={t(lang, "seats")}>
         {view.seats.map((s, i) => (
-          <li key={i} className={"seat-item " + s.kind}>
-            {seatText(s, i)}
-          </li>
+          <div key={i} className="seat-cell">
+            <span className="seat-number">{t(lang, "seatNumber").replace("{n}", String(i + 1))}</span>
+            <div role="listitem" className={"seat-item " + s.kind}>
+              {seatText(s, i)}
+            </div>
+          </div>
         ))}
-      </ol>
+      </div>
+      {view.roomVoice && view.you.seatToken && <VoiceControls tableId={tableId} token={view.you.seatToken} />}
 
       {view.you.creator && !view.started && (
         <>
@@ -155,18 +166,20 @@ export function PrivateTable({ tableId }: { tableId: string }) {
               <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
             </label>
             {humanCheck && <Turnstile key={round} siteKey={humanCheck} onToken={setHuman} />}
-            <button type="submit" disabled={busy || (!!humanCheck && !human)}>
+            <button type="submit" className="button-light" disabled={busy || (!!humanCheck && !human)}>
               {t(lang, "invite")}
             </button>
           </form>
-          <div className="actions">
-            <button type="button" disabled={busy || full} onClick={() => act("POST", "/seats/" + emptySeat + "/ai", { kind: "model" })}>
+          <div className="fill-buttons">
+            <button type="button" className="button-light" disabled={busy || full} onClick={() => act("POST", "/seats/" + emptySeat + "/ai", { kind: "model" })}>
               {t(lang, "addAi")}
             </button>
-            <button type="button" disabled={busy || full} onClick={() => act("POST", "/seats/" + emptySeat + "/ai", { kind: "bot" })}>
+            <button type="button" className="button-light" disabled={busy || full} onClick={() => act("POST", "/seats/" + emptySeat + "/ai", { kind: "bot" })}>
               {t(lang, "addBot")}
             </button>
-            <button type="button" disabled={busy || !full} onClick={() => act("POST", "/start")}>
+          </div>
+          <div className="start-row">
+            <button type="button" className="button-gold" disabled={busy || !full} onClick={() => act("POST", "/start")}>
               {t(lang, "startMatch")}
             </button>
           </div>
@@ -174,21 +187,17 @@ export function PrivateTable({ tableId }: { tableId: string }) {
       )}
 
       {!view.you.creator && view.you.seat === null && !view.started && (
-        <div className="actions">
-          <button type="button" disabled={busy || full} onClick={join}>
+        <div className="start-row">
+          <button type="button" className="button-gold" disabled={busy || full} onClick={join}>
             {t(lang, "join")}
           </button>
         </div>
       )}
       {micProblem && <MicAlert problem={micProblem} />}
-      {view.roomVoice && view.you.seatToken && <VoiceControls tableId={tableId} token={view.you.seatToken} />}
 
       {!view.you.creator && view.you.seat !== null && !view.started && <p>{t(lang, "waitingForCreator")}</p>}
       {view.started && <p>{t(lang, "matchStarted")}</p>}
       {message && <p className={message === "inviteSent" ? "note" : "error"}>{t(lang, message)}</p>}
-      <p>
-        <a href="/">{t(lang, "home")}</a>
-      </p>
-    </main>
+    </Sheet>
   );
 }
