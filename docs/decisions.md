@@ -411,3 +411,39 @@ Decisions made while building, newest last. For each: the date, the decision, an
   bundled database or a managed one, backups with `pg_dump`, HTTPS through Caddy (the microphone needs `https://`),
   scaling with `--scale`, and moving to a new version with `git pull`, `build` and `up -d`, with a short pause since
   old and new versions don't run side by side (a non-goal).
+
+## 2026-12-12: The look of the pages (R75, R76)
+
+- **One nav bar for every page.** `NavBar` sits above every page in `App`, as a `<header>` (the page's `banner`):
+  the brand (a link to `/`; its ♣ square is hidden from screen readers, so the link is named "Guandan", 掼蛋 in
+  Chinese), the link "About" and the language button. The language button moved into the bar from its fixed place;
+  it still sits in the top-right corner (R28). The 64 and 50 pixels count the line under the bar. A phone window is
+  one at most 600 pixels wide, as for the table page before.
+- **No other "About" or "Home" links.** The bar's "About" is the home page's link of R29 and section 4.5, so the home
+  page and `/about` no longer have their own; the brand leads home. Pages that show only a problem (an unknown
+  table) keep a link home.
+- **The table page below the bar** keeps its layout, on a felt-green area under the bar; its own top line no longer
+  repeats the brand. The time-is-up warning moved down so it doesn't cover the bar.
+- **The home page.** The sentence of R75 replaces the earlier tagline, and the signed-out line "Sign in or sign up to
+  play at a table." is gone, since the panel holds only the heading, its line, the sentence and the controls. The
+  signed-in person's name, rating and "Sign out" (which R75 doesn't place) sit in a small line in the panel, below the
+  controls. Errors and the microphone alert also sit below the controls. On the felt, errors are a light red, since
+  red-brown wouldn't read there.
+- **The gold line** is a 1-pixel border 9 pixels inside the panel's edge (its `::before`). The cards are drawn with
+  text and CSS (rank and suit in two corners, a large suit in the middle), inside an `aria-hidden` box.
+- **Sheet headings.** R76 names them: "Sign up", "Sign in", "Reset password" (注册, 登录, 重置密码) replace "Create an
+  account", "Sign in to Guandan" and "Reset your password". The private table's page, also when it only asks a
+  signed-out visitor to sign in or says the table can't be found, shows the same sheet with "Private table".
+- **The links under a form** are links only, without the earlier "Already have an account?" words, so the row is
+  just its links: sign-up has "Sign in", and "Forgot password?" when an email provider is set; sign-in has "Sign up"
+  and "Forgot password?" (only with an email provider, as R36 says); `/forgot-password` has "Sign in" and "Sign up".
+  So with an email provider every row has two links, one at each edge. A row with one link puts it at the left edge.
+- **The felt-green band** is the sheet's top border, 5 pixels, while its other borders are 1 pixel of `#d9d7c7`.
+- **"Seat 1" to "Seat 4"** (1号座位 to 4号座位) sit in each seat's box, but outside the list item, which still names
+  only who sits there ("Mei (you)", "empty", ...), as section 4.5 and the earlier tests read it. The list is a `div`
+  with the role `list`, each box a `div` that holds the seat's number and the `listitem`; the number lies over the
+  top of the item's grey-green box, so the whole box looks like one.
+- **The private table's buttons.** "Invite" is a light button the sheet's full width; "Add AI player" and "Add bot"
+  are light buttons side by side; "Start match" and "Join" are gold, each in its own row, as wide as their text. Room
+  voice's controls follow the seats, before the invite form.
+

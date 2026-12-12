@@ -61,7 +61,7 @@ Playwright's Chromium (`pnpm exec playwright install chromium`); they use its fu
   the load (`load.ts`).
 - `src/proxy/`: the proxy in front of the copies, for Docker Compose and `pnpm start:cluster`.
 - `Dockerfile`, `compose.yaml`, `scripts/cluster.mjs`, `DEPLOY.md`: running several copies.
-- `src/web/`: the web app: the home page, sign-up, sign-in and password reset pages, the private table's page, the
+- `src/web/`: the web app: the nav bar of every page (`NavBar.tsx`), the sheet of the form pages (`Sheet.tsx`), the home page, sign-up, sign-in and password reset pages, the private table's page, the
   table page and the About page, in English and Chinese; room voice in the browser (`lib/voice.ts`,
   `lib/voiceCore.ts`, `VoiceControls.tsx`).
 - `tests/unit`, `tests/integration`, `tests/e2e`: the product's tests.
