@@ -6,6 +6,7 @@ import { errorKey } from "./lib/errors.js";
 import { useConfig } from "./lib/config.js";
 import { nav } from "./lib/nav.js";
 import { Turnstile } from "./Turnstile.js";
+import { FormLinks, Sheet } from "./Sheet.js";
 
 /** A labelled text box. Password boxes keep the role "textbox", so they can be found as section 4.5 names them. */
 function Field(props: { label: string; type?: string; value: string; onChange: (v: string) => void; autoComplete?: string }) {
@@ -94,15 +95,15 @@ export function SignUp() {
   }
 
   return (
-    <main className="page auth">
-      <h1>{t(lang, "signUpTitle")}</h1>
+    <Sheet>
+      <h1>{t(lang, "signUp")}</h1>
       {stage === "form" && (
         <form className="form" onSubmit={submit}>
           <Field label={t(lang, "email")} type="email" value={email} onChange={setEmail} autoComplete="email" />
           <Field label={t(lang, "password")} type="password" value={password} onChange={setPassword} autoComplete="new-password" />
           <Field label={t(lang, "displayName")} value={displayName} onChange={setDisplayName} autoComplete="nickname" />
           {human.widget(siteKey)}
-          <button type="submit" disabled={busy || !config || (!!siteKey && !human.token)}>
+          <button type="submit" className="button-gold" disabled={busy || !config || (!!siteKey && !human.token)}>
             {t(lang, "signUp")}
           </button>
         </form>
@@ -111,7 +112,7 @@ export function SignUp() {
         <form className="form" onSubmit={confirm}>
           <p>{t(lang, "codeSent")}</p>
           <Field label={t(lang, "code")} value={code} onChange={setCode} autoComplete="one-time-code" />
-          <button type="submit" disabled={busy}>
+          <button type="submit" className="button-gold" disabled={busy}>
             {t(lang, "confirm")}
           </button>
         </form>
@@ -122,10 +123,10 @@ export function SignUp() {
           {t(lang, error)}
         </p>
       )}
-      <p>
-        {t(lang, "haveAccount")} <a href="/signin">{t(lang, "signIn")}</a>
-      </p>
-    </main>
+      <FormLinks
+        links={[["/signin", t(lang, "signIn")], ...(config?.email ? [["/forgot-password", t(lang, "forgotPassword")] as [string, string]] : [])]}
+      />
+    </Sheet>
   );
 }
 
@@ -151,13 +152,13 @@ export function SignIn() {
   }
 
   return (
-    <main className="page auth">
-      <h1>{t(lang, "signInTitle")}</h1>
+    <Sheet>
+      <h1>{t(lang, "signIn")}</h1>
       <form className="form" onSubmit={submit}>
         <Field label={t(lang, "email")} type="email" value={email} onChange={setEmail} autoComplete="email" />
         <Field label={t(lang, "password")} type="password" value={password} onChange={setPassword} autoComplete="current-password" />
         {human.widget(siteKey)}
-        <button type="submit" disabled={busy || !config || (!!siteKey && !human.token)}>
+        <button type="submit" className="button-gold" disabled={busy || !config || (!!siteKey && !human.token)}>
           {t(lang, "signIn")}
         </button>
       </form>
@@ -166,15 +167,10 @@ export function SignIn() {
           {t(lang, error)}
         </p>
       )}
-      {config?.email && (
-        <p>
-          <a href="/forgot-password">{t(lang, "forgotPassword")}</a>
-        </p>
-      )}
-      <p>
-        {t(lang, "noAccount")} <a href="/signup">{t(lang, "signUp")}</a>
-      </p>
-    </main>
+      <FormLinks
+        links={[["/signup", t(lang, "signUp")], ...(config?.email ? [["/forgot-password", t(lang, "forgotPassword")] as [string, string]] : [])]}
+      />
+    </Sheet>
   );
 }
 
@@ -213,14 +209,14 @@ export function ForgotPassword() {
   }
 
   return (
-    <main className="page auth">
-      <h1>{t(lang, "forgotTitle")}</h1>
+    <Sheet>
+      <h1>{t(lang, "resetPassword")}</h1>
       {config && !config.email && <p>{t(lang, "noReset")}</p>}
       {config?.email && stage === "email" && (
         <form className="form" onSubmit={send}>
           <Field label={t(lang, "email")} type="email" value={email} onChange={setEmail} autoComplete="email" />
           {human.widget(siteKey)}
-          <button type="submit" disabled={busy || (!!siteKey && !human.token)}>
+          <button type="submit" className="button-gold" disabled={busy || (!!siteKey && !human.token)}>
             {t(lang, "sendCode")}
           </button>
         </form>
@@ -230,7 +226,7 @@ export function ForgotPassword() {
           <p>{t(lang, "resetCodeSent")}</p>
           <Field label={t(lang, "code")} value={code} onChange={setCode} autoComplete="one-time-code" />
           <Field label={t(lang, "newPassword")} type="password" value={password} onChange={setPassword} autoComplete="new-password" />
-          <button type="submit" disabled={busy}>
+          <button type="submit" className="button-gold" disabled={busy}>
             {t(lang, "resetPassword")}
           </button>
         </form>
@@ -241,9 +237,12 @@ export function ForgotPassword() {
           {t(lang, error)}
         </p>
       )}
-      <p>
-        <a href="/signin">{t(lang, "signIn")}</a>
-      </p>
-    </main>
+      <FormLinks
+        links={[
+          ["/signin", t(lang, "signIn")],
+          ["/signup", t(lang, "signUp")],
+        ]}
+      />
+    </Sheet>
   );
 }

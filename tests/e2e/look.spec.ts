@@ -223,3 +223,124 @@ test("the page /about: one centred column of at most 760 pixels, serif headings,
     expect((await box(heading)).y).toBeGreaterThan((await box(section)).y);
   }
 });
+
+/** The sheet of R76 and its inner edges. */
+async function sheetChecks(page: Page, heading: string) {
+  const sheet = page.locator("main .sheet");
+  await expect(sheet).toHaveCount(1);
+  const s = await box(sheet);
+  const width = await pageWidth(page);
+  expect(await css(sheet, "background-color")).toBe(PAPER);
+  expect(await css(sheet, "border-left-width")).toBe("1px");
+  expect(await css(sheet, "border-left-color")).toBe(LINE);
+  expect(await css(sheet, "border-top-width")).toBe("5px");
+  expect(await css(sheet, "border-top-color")).toBe(FELT);
+  expect(parseFloat(await css(sheet, "border-bottom-left-radius"))).toBeGreaterThan(0);
+  expect(await css(sheet, "box-shadow")).not.toBe("none");
+  expect(s.width).toBeLessThanOrEqual(500);
+  expect(Math.abs(s.x - (width - (s.x + s.width)))).toBeLessThanOrEqual(2);
+  if (isPhone(page)) expect(Math.abs(s.x - 14)).toBeLessThanOrEqual(3);
+  const bar = await box(page.getByRole("banner"));
+  expect(s.y).toBeGreaterThan(bar.y + bar.height);
+
+  const h = sheet.locator("> :first-child");
+  await expect(h).toHaveText(heading);
+  expect(await h.evaluate((el) => el.tagName)).toBe("H1");
+  expect(await css(h, "font-family")).toMatch(/^Georgia/);
+  expect(parseFloat(await css(h, "font-size"))).toBeGreaterThanOrEqual(28);
+
+  const pad = parseFloat(await css(sheet, "padding-left"));
+  const inner = { left: s.x + 1 + pad, right: s.x + s.width - 1 - pad };
+  return { sheet, inner };
+}
+
+async function fieldChecks(page: Page, sheet: Locator, inner: { left: number; right: number }, names: string[], button: string) {
+  for (const name of names) {
+    const input = sheet.getByRole("textbox", { name, exact: true });
+    const i = await box(input);
+    expect(Math.abs(i.x - inner.left)).toBeLessThanOrEqual(1);
+    expect(Math.abs(i.x + i.width - inner.right)).toBeLessThanOrEqual(1);
+    const label = input.locator("xpath=..");
+    const words = await label.evaluate((el) => {
+      const text = Array.from(el.childNodes).find((n) => n.nodeType === 3 && n.textContent!.trim())!;
+      const range = document.createRange();
+      range.selectNodeContents(text);
+      const r = range.getBoundingClientRect();
+      return { y: r.y, bottom: r.bottom };
+    });
+    expect(words.bottom).toBeLessThanOrEqual(i.y + 1);
+    expect(parseFloat(await css(label, "font-size"))).toBeLessThanOrEqual(14);
+    expect(Number(await css(label, "font-weight"))).toBeGreaterThanOrEqual(600);
+  }
+  const main = sheet.getByRole("button", { name: button, exact: true });
+  expect(await css(main, "background-color")).toBe(GOLD);
+  expect(isDark(await css(main, "color"))).toBe(true);
+  const b = await box(main);
+  expect(Math.abs(b.x - inner.left)).toBeLessThanOrEqual(1);
+  expect(Math.abs(b.x + b.width - inner.right)).toBeLessThanOrEqual(1);
+}
+
+async function linkRowChecks(sheet: Locator, inner: { left: number; right: number }, names: string[]) {
+  const row = sheet.locator(".form-links");
+  const links = row.getByRole("link");
+  await expect(links).toHaveText(names);
+  const boxes = [];
+  for (let i = 0; i < names.length; i++) {
+    const link = links.nth(i);
+    expect(parseFloat(await css(link, "font-size"))).toBeLessThanOrEqual(14);
+    expect(await css(link, "text-decoration-line")).toBe("underline");
+    boxes.push(await box(link));
+  }
+  for (const b of boxes) expect(Math.abs(b.y - boxes[0].y)).toBeLessThanOrEqual(2);
+  expect(Math.abs(boxes[0].x - inner.left)).toBeLessThanOrEqual(1);
+  const last = boxes[boxes.length - 1];
+  expect(Math.abs(last.x + last.width - inner.right)).toBeLessThanOrEqual(1);
+  // Below the form.
+  const form = await box(sheet.locator("form"));
+  expect(boxes[0].y).toBeGreaterThanOrEqual(form.y + form.height);
+}
+
+test("the sign-up, sign-in and password reset pages each show one sheet (R76)", async ({ page }) => {
+  await page.goto("/signup");
+  let { sheet, inner } = await sheetChecks(page, "Sign up");
+  await fieldChecks(page, sheet, inner, ["Email", "Password", "Display name"], "Sign up");
+  await linkRowChecks(sheet, inner, ["Sign in", "Forgot password?"]);
+
+  await page.goto("/signin");
+  ({ sheet, inner } = await sheetChecks(page, "Sign in"));
+  await fieldChecks(page, sheet, inner, ["Email", "Password"], "Sign in");
+  await linkRowChecks(sheet, inner, ["Sign up", "Forgot password?"]);
+  // A refusal shows in the sheet, in red-brown text.
+  await sheet.getByRole("textbox", { name: "Email" }).fill("nobody@example.com");
+  await sheet.getByRole("textbox", { name: "Password" }).fill("wrong-password");
+  await sheet.getByRole("button", { name: "Sign in" }).click();
+  const refusal = sheet.getByRole("alert");
+  await expect(refusal).toHaveText("The email or the password is wrong.");
+  const [r, g, b] = rgb(await css(refusal, "color"));
+  expect(r).toBeGreaterThanOrEqual(110);
+  expect(r).toBeLessThanOrEqual(200);
+  expect(r - g).toBeGreaterThanOrEqual(40);
+  expect(r - b).toBeGreaterThanOrEqual(40);
+
+  await page.goto("/forgot-password");
+  ({ sheet, inner } = await sheetChecks(page, "Reset password"));
+  await fieldChecks(page, sheet, inner, ["Email"], "Send code");
+  await linkRowChecks(sheet, inner, ["Sign in", "Sign up"]);
+  await sheet.getByRole("textbox", { name: "Email" }).fill("nobody@example.com");
+  await sheet.getByRole("button", { name: "Send code" }).click();
+  await fieldChecks(page, sheet, inner, ["Code", "New password"], "Reset password");
+
+  await page.getByRole("button", { name: "中文" }).click();
+  await expect(sheet.getByRole("heading", { level: 1 })).toHaveText("重置密码");
+  await page.getByRole("button", { name: "English" }).click();
+});
+
+test("after Sign up, the sheet asks for the code with a gold Confirm (R76)", async ({ page }) => {
+  await page.goto("/signup");
+  const { sheet, inner } = await sheetChecks(page, "Sign up");
+  await sheet.getByRole("textbox", { name: "Email" }).fill("e2e-look-" + Date.now() + Math.random().toString(36).slice(2, 6) + "@example.com");
+  await sheet.getByRole("textbox", { name: "Password" }).fill("password-1");
+  await sheet.getByRole("textbox", { name: "Display name" }).fill("Mei");
+  await sheet.getByRole("button", { name: "Sign up" }).click();
+  await fieldChecks(page, sheet, inner, ["Code"], "Confirm");
+});

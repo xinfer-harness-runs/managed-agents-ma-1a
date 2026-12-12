@@ -146,3 +146,71 @@ describe("the page /about (R75)", () => {
     ]);
   });
 });
+
+describe("the sheets of the sign-up, sign-in and password reset pages (R76)", () => {
+  const cases: [string, string, string, string[], string, string[]][] = [
+    ["/signup", "Sign up", "注册", ["Email", "Password", "Display name"], "Sign up", ["Sign in", "Forgot password?"]],
+    ["/signin", "Sign in", "登录", ["Email", "Password"], "Sign in", ["Sign up", "Forgot password?"]],
+    ["/forgot-password", "Reset password", "重置密码", ["Email"], "Send code", ["Sign in", "Sign up"]],
+  ];
+  for (const [path, heading, zh, fields, button, links] of cases) {
+    it(path + ": the heading first, labels above their boxes, the gold button, then the links in one row", async () => {
+      const { container } = show(path);
+      await settle();
+      const main = container.querySelector("main")!;
+      expect(main.children).toHaveLength(1);
+      const sheet = main.firstElementChild as HTMLElement;
+      expect(sheet.className).toBe("sheet");
+      expect(sheet.firstElementChild!.tagName).toBe("H1");
+      expect(sheet.firstElementChild!.textContent).toBe(heading);
+      const form = sheet.querySelector("form")!;
+      expect(within(form).getAllByRole("textbox").map((box) => {
+        const label = box.closest("label")!;
+        expect(label.firstChild!.nodeType).toBe(3);
+        return label.firstChild!.textContent;
+      })).toEqual(fields);
+      const submit = within(form).getByRole("button", { name: button });
+      expect(submit.className).toBe("button-gold");
+      expect(form.lastElementChild).toBe(submit);
+      const row = sheet.querySelector(".form-links")!;
+      expect(row.previousElementSibling).toBe(form);
+      expect(within(row as HTMLElement).getAllByRole("link").map((a) => a.textContent)).toEqual(links);
+      expect(row.textContent).toBe(links.join(""));
+      fireEvent.click(screen.getByRole("button", { name: "中文" }));
+      expect(sheet.firstElementChild!.textContent).toBe(zh);
+    });
+  }
+
+  it("with Turnstile, its widget sits just above the main button", async () => {
+    window.turnstile = { render: () => "w1", remove: () => {} };
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ email: true, turnstileSiteKey: "site" }))));
+    for (const [path, button] of [["/signup", "Sign up"], ["/signin", "Sign in"], ["/forgot-password", "Send code"]]) {
+      show(path);
+      await settle();
+      const submit = screen.getByRole("button", { name: button });
+      expect(submit.previousElementSibling!.className).toBe("turnstile");
+      cleanup();
+    }
+    delete window.turnstile;
+  });
+
+  it("a refusal shows in the sheet, below the form", async () => {
+    vi.stubGlobal("fetch", vi.fn(async (path: string) =>
+      path === "/api/config"
+        ? new Response(JSON.stringify({ email: false, turnstileSiteKey: null }))
+        : new Response(JSON.stringify({ error: "unauthorized" }), { status: 401 }),
+    ));
+    const { container } = show("/signin");
+    await settle();
+    const sheet = container.querySelector(".sheet") as HTMLElement;
+    // Without an email provider the only link is Sign up.
+    expect(within(sheet.querySelector(".form-links") as HTMLElement).getAllByRole("link").map((a) => a.textContent)).toEqual(["Sign up"]);
+    fireEvent.change(screen.getByRole("textbox", { name: "Email" }), { target: { value: "a@example.com" } });
+    fireEvent.change(screen.getByRole("textbox", { name: "Password" }), { target: { value: "password-1" } });
+    await act(async () => fireEvent.submit(sheet.querySelector("form")!));
+    await settle();
+    const alert = within(sheet).getByRole("alert");
+    expect(alert.className).toBe("error");
+    expect(alert.previousElementSibling).toBe(sheet.querySelector("form"));
+  });
+});
