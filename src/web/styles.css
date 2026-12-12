@@ -215,8 +215,224 @@ button {
   font-style: italic;
 }
 
+/* Buttons and links of R75 and R76. */
+.button-gold {
+  display: inline-block;
+  padding: 12px 22px;
+  border: none;
+  border-radius: 10px;
+  background: var(--gold);
+  color: #1f2a24;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button-outline {
+  display: inline-block;
+  padding: 11px 22px;
+  border: 1px solid rgba(246, 239, 220, 0.75);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--cream);
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+}
+
+.button-gold:disabled,
+.button-outline:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.underlined {
+  text-decoration: underline;
+}
+
+/* The home page (R75). */
+.page-home {
+  padding: 24px clamp(14px, 3vw, 56px) 40px;
+}
+
+.hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  min-height: 530px;
+  padding: 48px 56px;
+  border-radius: 18px;
+  background: var(--felt);
+  color: var(--cream);
+  overflow: hidden;
+}
+
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 9px;
+  border: 1px solid var(--gold);
+  border-radius: 12px;
+  pointer-events: none;
+}
+
+.hero-text {
+  position: relative;
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.hero h1 {
+  margin: 0;
+  font-size: 100px;
+  line-height: 1;
+  letter-spacing: -1px;
+}
+
+.hero-sub {
+  margin: 10px 0 22px;
+  font-family: var(--serif);
+  font-size: 30px;
+  letter-spacing: 4px;
+  color: var(--gold);
+}
+
+.hero-tagline {
+  max-width: 30em;
+  margin: 0 0 26px;
+  font-size: 18px;
+  line-height: 1.5;
+}
+
+.hero-controls {
+  width: 360px;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.hero-controls.signed-out {
+  flex-direction: row;
+  align-items: center;
+  gap: 22px;
+}
+
+.hero-controls .underlined {
+  color: var(--cream);
+}
+
+.hero .check {
+  gap: 10px;
+}
+
+.hero .check input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--gold);
+}
+
+.hero .error {
+  color: #ffb4a8;
+}
+
+.hero-account {
+  margin: 22px 0 0;
+  font-size: 14px;
+  opacity: 0.9;
+}
+
+.hero .link-button {
+  color: var(--cream);
+}
+
+.hero-cards {
+  position: relative;
+  grid-column: 2;
+  grid-row: 1;
+  height: 340px;
+}
+
+.hero-card {
+  position: absolute;
+  width: 150px;
+  height: 210px;
+  border-radius: 12px;
+  background: var(--paper);
+  color: #1d1d1d;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+  font-family: var(--serif);
+  font-weight: 700;
+}
+
+.hero-card.red {
+  color: #b3261e;
+}
+
+.hero-card:nth-child(1) {
+  left: 40px;
+  top: 70px;
+  transform: rotate(-14deg);
+}
+
+.hero-card:nth-child(2) {
+  left: 150px;
+  top: 40px;
+  transform: rotate(-1deg);
+}
+
+.hero-card:nth-child(3) {
+  left: 260px;
+  top: 70px;
+  transform: rotate(13deg);
+}
+
+.hero-corner {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  font-size: 24px;
+  line-height: 1.05;
+  text-align: center;
+}
+
+.hero-corner.end {
+  top: auto;
+  left: auto;
+  bottom: 10px;
+  right: 12px;
+  transform: rotate(180deg);
+}
+
+.hero-pip {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 72px;
+}
+
+/* The list "Invitations" (R76), below the panel on the page background. */
+.invitations {
+  padding: 18px 4px 0;
+}
+
+.invitations h2 {
+  margin: 8px 0 10px;
+  font-size: 28px;
+}
+
 .invitations ul {
+  margin: 0;
   padding-left: 1.2em;
+}
+
+.invitations li {
+  margin: 6px 0;
 }
 
 /* The table page. Every part has a fixed size, so nothing moves during a hand (R27). */
@@ -610,6 +826,77 @@ button {
 
 /* Phones: the page uses the whole width (R25). */
 @media (max-width: 600px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+    padding: 20px 20px 28px;
+  }
+
+  .hero-cards {
+    grid-column: 1;
+    grid-row: 1;
+    height: 112px;
+  }
+
+  .hero-text {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .hero h1 {
+    font-size: 58px;
+  }
+
+  .hero-sub {
+    font-size: 22px;
+    margin: 6px 0 14px;
+  }
+
+  .hero-tagline {
+    font-size: 16px;
+    margin-bottom: 20px;
+  }
+
+  .hero-controls {
+    width: 100%;
+  }
+
+  .hero-card {
+    width: 56px;
+    height: 80px;
+    border-radius: 6px;
+  }
+
+  .hero-card:nth-child(1) {
+    left: calc(50% - 94px);
+    top: 16px;
+  }
+
+  .hero-card:nth-child(2) {
+    left: calc(50% - 28px);
+    top: 6px;
+  }
+
+  .hero-card:nth-child(3) {
+    left: calc(50% + 38px);
+    top: 16px;
+  }
+
+  .hero-corner {
+    top: 4px;
+    left: 5px;
+    font-size: 11px;
+  }
+
+  .hero-corner.end {
+    bottom: 4px;
+    right: 5px;
+  }
+
+  .hero-pip {
+    font-size: 28px;
+  }
+
   .table-page {
     padding: 4px;
   }

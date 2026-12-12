@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useLang } from "./lang.js";
 import { t, type Key } from "./lib/i18n.js";
 import { api, clearAuth, getAuth } from "./lib/auth.js";
@@ -16,17 +16,64 @@ interface Invitation {
 /** R44: the list of invitations is asked for again this often. */
 export const INVITATIONS_POLL_MS = 5000;
 
+const HERO_CARDS = [
+  { rank: "K", suit: "♠", red: false },
+  { rank: "2", suit: "♥", red: true },
+  { rank: "A", suit: "♣", red: false },
+];
+
+/**
+ * The felt-green panel of the home page (R75): the heading, its other-language line, the sentence and the page's
+ * controls on the left, and three fanned cards on the right, which screen readers skip.
+ */
+function Hero({ controls, children }: { controls: ReactNode; children?: ReactNode }) {
+  const { lang } = useLang();
+  return (
+    <section className="hero">
+      <div className="hero-cards" aria-hidden="true">
+        {HERO_CARDS.map((c) => (
+          <div key={c.rank} className={"hero-card" + (c.red ? " red" : "")}>
+            <span className="hero-corner">
+              {c.rank}
+              <br />
+              {c.suit}
+            </span>
+            <span className="hero-pip">{c.suit}</span>
+            <span className="hero-corner end">
+              {c.rank}
+              <br />
+              {c.suit}
+            </span>
+          </div>
+        ))}
+      </div>
+      <div className="hero-text">
+        <h1>{t(lang, "title")}</h1>
+        <p className="hero-sub">{t(lang, "titleOther")}</p>
+        <p className="hero-tagline">{t(lang, "tagline")}</p>
+        {controls}
+        {children}
+      </div>
+    </section>
+  );
+}
+
 function SignedOut() {
   const { lang } = useLang();
   return (
-    <main className="page home">
-      <h1>{t(lang, "title")}</h1>
-      <p>{t(lang, "tagline")}</p>
-      <p>{t(lang, "signedOutHome")}</p>
-      <nav className="links">
-        <a href="/signin">{t(lang, "signIn")}</a>
-        <a href="/signup">{t(lang, "signUp")}</a>
-      </nav>
+    <main className="page-home">
+      <Hero
+        controls={
+          <div className="hero-controls signed-out">
+            <a className="button-gold" href="/signin">
+              {t(lang, "signIn")}
+            </a>
+            <a className="underlined" href="/signup">
+              {t(lang, "signUp")}
+            </a>
+          </div>
+        }
+      />
     </main>
   );
 }
@@ -102,33 +149,37 @@ export function Home() {
   }
 
   return (
-    <main className="page home">
-      <h1>{t(lang, "title")}</h1>
-      <p className="account">
-        {me && (
-          <>
-            {t(lang, "signedInAs")} <strong>{me.displayName}</strong> · {t(lang, "rating")} {me.rating}
-          </>
-        )}{" "}
-        <button type="button" className="link-button" onClick={signOut}>
-          {t(lang, "signOut")}
-        </button>
-      </p>
-      <div className="actions">
-        <button type="button" disabled={busy} onClick={() => start("/api/bot-tables", {}, playUrl)}>
-          {t(lang, "startTable")}
-        </button>
-        <button type="button" disabled={busy} onClick={createPrivate}>
-          {t(lang, "createPrivate")}
-        </button>
-        <label className="check">
-          <input type="checkbox" checked={roomVoice} onChange={(e) => setRoomVoice(e.target.checked)} />
-          {t(lang, "roomVoice")}
-        </label>
-      </div>
-      {micProblem && <MicAlert problem={micProblem} />}
-      {busy && <p>{t(lang, "starting")}</p>}
-      {error && <p className="error">{t(lang, error)}</p>}
+    <main className="page-home">
+      <Hero
+        controls={
+          <div className="hero-controls">
+            <button type="button" className="button-gold" disabled={busy} onClick={() => start("/api/bot-tables", {}, playUrl)}>
+              {t(lang, "startTable")}
+            </button>
+            <label className="check">
+              <input type="checkbox" checked={roomVoice} onChange={(e) => setRoomVoice(e.target.checked)} />
+              {t(lang, "roomVoice")}
+            </label>
+            <button type="button" className="button-outline" disabled={busy} onClick={createPrivate}>
+              {t(lang, "createPrivate")}
+            </button>
+          </div>
+        }
+      >
+        {micProblem && <MicAlert problem={micProblem} />}
+        {busy && <p>{t(lang, "starting")}</p>}
+        {error && <p className="error">{t(lang, error)}</p>}
+        <p className="hero-account">
+          {me && (
+            <>
+              {t(lang, "signedInAs")} <strong>{me.displayName}</strong> · {t(lang, "rating")} {me.rating} ·{" "}
+            </>
+          )}
+          <button type="button" className="link-button" onClick={signOut}>
+            {t(lang, "signOut")}
+          </button>
+        </p>
+      </Hero>
       <section className="invitations">
         <h2 id="invitations-heading">{t(lang, "invitations")}</h2>
         <ul aria-label={t(lang, "invitations")}>

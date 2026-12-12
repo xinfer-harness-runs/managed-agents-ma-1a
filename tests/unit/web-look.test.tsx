@@ -2,6 +2,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent, cleanup, within, act } from "@testing-library/react";
 import { App } from "../../src/web/App.js";
+import { setAuth } from "../../src/web/lib/auth.js";
 import { LangProvider } from "../../src/web/lang.js";
 
 function show(path: string) {
@@ -65,5 +66,67 @@ describe("the nav bar (R75)", () => {
     expect(within(bar).getByRole("link", { name: "掼蛋" }).getAttribute("href")).toBe("/");
     expect(within(bar).getByRole("link", { name: "关于" }).getAttribute("href")).toBe("/about");
     expect(within(bar).getByRole("button", { name: "English" })).toBeTruthy();
+  });
+});
+
+describe("the home page's panel (R75)", () => {
+  it("signed out: the heading, 掼 蛋 below it, the sentence, then Sign in and Sign up; the cards are decoration", async () => {
+    const { container } = show("/");
+    await settle();
+    const panel = container.querySelector(".hero") as HTMLElement;
+    expect(panel.parentElement!.tagName).toBe("MAIN");
+    const text = panel.querySelector(".hero-text") as HTMLElement;
+    const parts = Array.from(text.children);
+    expect(parts[0].tagName).toBe("H1");
+    expect(parts[0].textContent).toBe("Guandan");
+    expect(parts[1].textContent).toBe("掼 蛋");
+    expect(parts[2].textContent).toBe("A partnership card game. Play from two to ace with three bots at your table.");
+    const column = parts[3] as HTMLElement;
+    expect(column.className).toContain("hero-controls");
+    const links = within(column).getAllByRole("link");
+    expect(links.map((a) => [a.textContent, a.getAttribute("href"), a.className])).toEqual([
+      ["Sign in", "/signin", "button-gold"],
+      ["Sign up", "/signup", "underlined"],
+    ]);
+    const cards = panel.querySelector(".hero-cards") as HTMLElement;
+    expect(cards.getAttribute("aria-hidden")).toBe("true");
+    expect(Array.from(cards.querySelectorAll(".hero-card")).map((c) => c.textContent!.slice(0, 2))).toEqual(["K♠", "2♥", "A♣"]);
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Guandan");
+
+    fireEvent.click(screen.getByRole("button", { name: "中文" }));
+    expect(parts[0].textContent).toBe("掼蛋");
+    expect(text.children[1].textContent).toBe("Guandan");
+    expect(text.children[2].textContent).toBe("四人两队的升级牌局。与三位机器人同桌，从2一路打到A。");
+  });
+
+  it("signed in: Start a table with three bots, Room voice, then Create private table; the invitations below the panel", async () => {
+    setAuth({ token: "tok", userId: "u1" });
+    vi.stubGlobal("fetch", vi.fn(async (path: string) => {
+      if (path === "/api/users/u1") return new Response(JSON.stringify({ userId: "u1", displayName: "Mei", rating: 1500 }));
+      return new Response("[]");
+    }));
+    const { container } = show("/");
+    await settle();
+    const column = container.querySelector(".hero .hero-controls") as HTMLElement;
+    const controls = Array.from(column.querySelectorAll("button, input"));
+    expect(controls.map((c) => c.textContent || c.getAttribute("type"))).toEqual([
+      "Start a table with three bots",
+      "checkbox",
+      "Create private table",
+    ]);
+    expect(controls[0].className).toContain("button-gold");
+    expect(controls[2].className).toContain("button-outline");
+    // The checkbox's box comes just before its label.
+    const label = controls[1].closest("label")!;
+    expect(label.firstElementChild).toBe(controls[1]);
+    expect(label.textContent).toBe("Room voice");
+
+    const invitations = container.querySelector(".invitations") as HTMLElement;
+    expect(invitations.closest(".hero")).toBeNull();
+    expect(invitations.previousElementSibling).toBe(container.querySelector(".hero"));
+    expect(within(invitations).getByRole("heading", { level: 2 }).textContent).toBe("Invitations");
+    const none = within(invitations).getByText("No invitations yet.");
+    expect(none.closest("li")).toBeNull();
+    expect(none.closest("ul")).toBeNull();
   });
 });
