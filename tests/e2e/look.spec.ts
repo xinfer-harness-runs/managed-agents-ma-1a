@@ -196,3 +196,30 @@ test("the home page signed in: the two buttons, Room voice between them, and the
   expect(await none.evaluate((el) => el.closest("li, .hero") === null)).toBe(true);
   expect((await box(none)).y).toBeGreaterThan(h.y);
 });
+
+test("the page /about: one centred column of at most 760 pixels, serif headings, a thin line above each section (R75)", async ({ page }) => {
+  await page.goto("/about");
+  const column = page.locator("main");
+  const c = await box(column);
+  const width = await pageWidth(page);
+  expect(c.width).toBeLessThanOrEqual(760);
+  expect(Math.abs(c.x - (width - (c.x + c.width)))).toBeLessThanOrEqual(2);
+  const bar = await box(page.getByRole("banner"));
+  expect(c.y).toBeGreaterThanOrEqual(bar.y + bar.height);
+  const title = page.getByRole("heading", { name: "About Guandan" });
+  expect(await css(title, "font-family")).toMatch(/^Georgia/);
+  expect(parseFloat(await css(title, "font-size"))).toBeGreaterThanOrEqual(32);
+  const sections = column.locator("section");
+  await expect(sections).toHaveCount(3);
+  for (const [i, name] of ["What is Guandan", "How to play", "The rules"].entries()) {
+    const section = sections.nth(i);
+    const heading = section.locator("> :first-child");
+    await expect(heading).toHaveText(name);
+    expect(await heading.evaluate((el) => el.tagName)).toBe("H2");
+    expect(await css(heading, "font-family")).toMatch(/^Georgia/);
+    expect(await css(section, "border-top-width")).toBe("1px");
+    expect(await css(section, "border-top-style")).toBe("solid");
+    expect(await css(section, "border-top-color")).toBe(LINE);
+    expect((await box(heading)).y).toBeGreaterThan((await box(section)).y);
+  }
+});

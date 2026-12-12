@@ -130,3 +130,19 @@ describe("the home page's panel (R75)", () => {
     expect(none.closest("ul")).toBeNull();
   });
 });
+
+describe("the page /about (R75)", () => {
+  it("is one column: the heading About Guandan, then three sections that each start with their heading", async () => {
+    const { container } = show("/about");
+    const main = container.querySelector("main")!;
+    expect(main.className).toBe("page-about");
+    expect(main.firstElementChild!.tagName).toBe("H1");
+    expect(main.firstElementChild!.textContent).toBe("About Guandan");
+    const sections = Array.from(main.children).filter((el) => el.tagName === "SECTION");
+    expect(sections.map((el) => [el.firstElementChild!.tagName, el.firstElementChild!.textContent])).toEqual([
+      ["H2", "What is Guandan"],
+      ["H2", "How to play"],
+      ["H2", "The rules"],
+    ]);
+  });
+});

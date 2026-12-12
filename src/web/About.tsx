@@ -1,5 +1,4 @@
 import { useLang } from "./lang.js";
-import { t } from "./lib/i18n.js";
 
 function English() {
   return (
@@ -155,11 +154,6 @@ function Chinese() {
 export function About() {
   const { lang } = useLang();
   return (
-    <main className="page about">
-      {lang === "zh" ? <Chinese /> : <English />}
-      <p>
-        <a href="/">{t(lang, "home")}</a>
-      </p>
-    </main>
+    <main className="page-about">{lang === "zh" ? <Chinese /> : <English />}</main>
   );
 }

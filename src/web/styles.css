@@ -435,6 +435,36 @@ button {
   margin: 6px 0;
 }
 
+/* The page /about (R75): one centred column of text. */
+.page-about {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 36px 20px 56px;
+  line-height: 1.6;
+}
+
+.page-about h1 {
+  margin: 0 0 24px;
+  font-size: 44px;
+  line-height: 1.15;
+}
+
+.page-about section {
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
+.page-about h2 {
+  margin: 0 0 12px;
+  font-size: 28px;
+}
+
+.page-about h3 {
+  margin: 20px 0 6px;
+  font-size: 20px;
+}
+
 /* The table page. Every part has a fixed size, so nothing moves during a hand (R27). */
 .table-page {
   max-width: 1100px;
@@ -826,6 +856,14 @@ button {
 
 /* Phones: the page uses the whole width (R25). */
 @media (max-width: 600px) {
+  .page-about {
+    padding: 24px 14px 40px;
+  }
+
+  .page-about h1 {
+    font-size: 34px;
+  }
+
   .hero {
     grid-template-columns: minmax(0, 1fr);
     min-height: 0;
