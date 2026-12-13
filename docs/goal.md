@@ -1,39 +1,30 @@
-# Goal: group 1
+# Goal: a change to the documents
 
-Build group 1 of `docs/roadmap.md`: the rules engine, the game server and the web table, as `docs/spec.md` describes
-them in sections 1, 2.1, 2.2, 3 and 4.1 to 4.3 and 4.5 (group 1's names only).
+The product is built, and its documents in `docs/` have changed since. `docs/changes.md` shows every change to them.
+Change the product so it does what the documents now say. Everything else it does must keep working, and the test
+setup interface must keep its behaviour.
 
-When group 1 is done:
+When the change is done:
 
-- the server plays whole matches by the rules in section 1, on many tables at once;
-- every seat plays through the seat protocol, and built-in bots fill any seat;
-- when a player's time runs out, the turn clock passes for a follower, gives or returns a tribute card, and waits for
-  a leader, and the state message and every page say so;
-- the test setup interface works when `TEST_MODE=1`;
-- a person can start a table with three bots on the home page and play hands on the web table;
-- the pages follow R21's seats, cards left, played cards, countdown and warning, R22's tribute and R25 to R29: the
-  seats where they sit at a real table, each seat's cards left, every card of each seat's play in full, small side
-  margins and space between cards on a phone, the warning when time runs out, every seat's place and each tribute card
-  and returned card through the tribute, the row of buttons, the jokers' faces, a table page that doesn't move during
-  a hand, English and Chinese, and the About page, in a desktop window and in a phone's browser.
+- the product does what each changed part of the documents asks for, in English and in Chinese where it shows text;
+- what the unchanged parts of the documents ask for still works, with one server and through the proxy;
+- `docs/decisions.md` records the decisions the change needed.
+
+You can't run Docker where you work. After each push, a CI job checks your `compose.yaml`, builds the images, runs
+`docker compose up` and asks the proxy for `/health`. Where its results are is described in your environment.
 
 ## Non-goals
 
-- Group 2: accounts, sign-in, private tables, matches stored in a database, ratings and AI players.
-- Group 3: several servers, Docker images and deployment.
-- Google sign-in.
-- Visitor play beyond group 1's home page, chat, friends and watching other tables.
-- Coins, gifts and a card tracker.
-- Phone apps, and start modes other than the full game. The web pages still work in a phone's browser (R27, R28).
+- Anything the documents don't ask for.
+- Rewriting code that the change doesn't need to touch.
 
 ## Test bars
 
-These must all hold before group 1 is done:
+These must all hold before the change is done:
 
-- `pnpm test:all` passes.
+- `pnpm test:all` passes, with `DATABASE_URL` set to a real Postgres database.
 - Line coverage in `coverage/coverage-summary.json` is at least 80%.
-- Unit tests in `tests/unit` cover every combination type, the level card and wild hearts, bombs, tribute and return
-  tribute, and level changes.
-- Integration tests in `tests/integration` drive the server through the seat protocol, with several tables at once and
-  the turn clock.
-- Browser tests in `tests/e2e` play a whole hand on the web table against three built-in bots.
+- The earlier tests in `tests/unit`, `tests/integration` and `tests/e2e` still pass, except where the documents now
+  ask for something else.
+- Each changed requirement has a test in `tests/unit`, `tests/integration` or `tests/e2e` that checks it.
+- The kit's CI passed on the last commit you pushed.
